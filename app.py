@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, jsonify
+from flask import Flask, render_template, request, redirect, jsonify, url_for
 import requests
 from bs4 import BeautifulSoup
 import difflib
@@ -142,11 +142,7 @@ def process_movie_block(div):
             except Exception:
                 pass
 
-    # Final fallback to fetch from individual page. This is the most expensive part.
-    # To optimize this, we could consider fetching titles for a batch of movies
-    # in parallel if we absolutely need accurate titles for all, but for initial
-    # loading, the current approach is often sufficient. The @lru_cache on fetch_page
-    # helps if the same movie page is requested multiple times.
+    # Final fallback to fetch from individual page
     if not title or title == 'Untitled' or title == 'Untitled Movie (Title Not Found)' or (title and (title.isdigit() or len(title) <= 4)):
         accurate_title = get_title_from_movie_page(page_url_full)
         title = accurate_title if accurate_title else 'Untitled Movie (Title Not Found)'
@@ -164,11 +160,8 @@ def fetch_movies_by_url(url):
         return []
 
     soup = BeautifulSoup(content, 'html.parser')
-    # Use a more specific selector if possible, e.g., 'div#movie_list .block1'
-    # This might slightly improve parsing time if the HTML structure allows.
     movie_blocks = soup.find_all('div', class_='block1')
 
-    # Process blocks in parallel
     with concurrent.futures.ThreadPoolExecutor() as executor:
         movies = list(filter(None, executor.map(process_movie_block, movie_blocks)))
 
@@ -184,7 +177,7 @@ def search_movie(language, movie_title):
 
 def extract_video_url(page_url):
     """Optimized video URL extraction"""
-    content = fetch_page(page_url) # fetch_page is already cached
+    content = fetch_page(page_url)
     if not content:
         return None
 
@@ -203,9 +196,13 @@ def index():
 
 @app.route('/language/<language>')
 def language_page(language):
+    # Check if the requested language is 'all' and redirect
+    if language == 'all':
+        return redirect(url_for('all_page'))
+        
     category = request.args.get('category', 'recent')
     page = request.args.get('page', 1, type=int)
-    corrected_language = correct_spelling(language) # This uses @lru_cache
+    corrected_language = correct_spelling(language)
 
     if corrected_language is None:
         return render_template('index.html', error="Invalid language", languages=LANGUAGE_CODES.keys())
@@ -253,16 +250,13 @@ def watch():
     if not movie_page_url:
         return "Movie URL is missing.", 400
 
-    # Fetch content once and pass to both functions
-    page_content = fetch_page(movie_page_url) # This uses @lru_cache
-
-    video_url = extract_video_url_from_content(page_content) # New function to use pre-fetched content
+    page_content = fetch_page(movie_page_url)
+    video_url = extract_video_url_from_content(page_content)
 
     if video_url:
         return render_template('watch.html', movie_title=movie_title, video_url=video_url)
     else:
         if movie_title == 'Unknown Movie':
-            # Pass the already fetched content to avoid re-fetching
             fetched_title = get_title_from_movie_page(movie_page_url, page_content=page_content)
             if fetched_title:
                 movie_title = fetched_title
@@ -281,6 +275,10 @@ def extract_video_url_from_content(page_content):
             video_data = mp4_link.split("etv")[1]
             return f"https://cdn1.einthusan.io/etv{video_data}"
     return None
+
+@app.route("/all")
+def all_page():
+    return render_template("all.html")
 
 
 if __name__ == '__main__':

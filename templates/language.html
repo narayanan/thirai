@@ -1,391 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-        <link rel="manifest" href="/manifest.json">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Thirai">
-
-<link rel="apple-touch-icon" href="/static/ios/icon-192x192.png">
-<link rel="apple-touch-icon" sizes="152x152" href="/static/ios/icon-152x152.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/ios/icon-180x180.png">
-<link rel="apple-touch-icon" sizes="167x167" href="/static/ios/icon-167x167.png">
-
-<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="/static/splash/launch-750x1334.png">
-<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1242x2208.png">
-<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1125x2436.png">
-<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="/static/splash/launch-828x1792.png">
-<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1242x2688.png">
-<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1080x2340.png">
-<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1170x2532.png">
-<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="/static/splash/launch-1284x2778.png">
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thirai {{ language|title }}</title>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Thirai">
+    <link rel="apple-touch-icon" href="/static/ios/icon-192x192.png">
     <link rel="icon" type="image/png" href="/static/favicon.png" id="faviconLink"/>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
     <style>
-        /* Light mode default styles */
-        body {
-            background-color: #f8f9fa; /* Bootstrap's light background */
-            color: #212529; /* Bootstrap's dark text */
-            transition: background-color 0.5s ease, color 0.5s ease;
-            padding-top: 3.5rem; /* Increased top padding to move everything down */
-            padding-bottom: 2rem; /* Keep existing bottom padding */
-        }
-        .load-more-container {
-            margin: 50px 0; /* Increased margin-top for more space */
-            text-align: center;
-        }
-        #loadMoreBtn {
-            padding: 10px 30px;
-            font-size: 1.1rem;
-        }
-        .movie-card {
-            transition: all 0.3s ease;
-            margin-bottom: 25px;
-            border: none;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            background-color: #ffffff; /* White card background */
-            color: #212529; /* Dark text for cards */
-        }
-        .movie-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-        }
-        .movie-link {
-            text-decoration: none;
-            color: inherit; /* Inherit color from parent (.movie-card) */
-            display: block;
-            height: 100%;
-        }
-        .movie-img {
-            height: 250px; /* Fixed height for consistency */
-            width: 100%;
-            object-fit: cover; /* Ensures images cover the area without distortion */
-        }
-        .movie-title {
-            padding: 15px;
-            font-weight: 600;
-            text-align: center;
-            font-size: 0.95rem;
-            white-space: nowrap; /* Prevent title from wrapping */
-            overflow: hidden;    /* Hide overflowed text */
-            text-overflow: ellipsis; /* Show ellipsis for overflowed text */
-        }
-        #loadingSpinner {
-            display: none;
-            margin: 20px auto;
-        }
-        /* --- START Category Tabs CSS Changes --- */
-        .category-tabs {
-            border-bottom: none; /* Remove the bottom line from the entire tab container */
-        }
-        .category-tabs .nav-item {
-            margin: 0 2px; /* Small margin to bring tabs closer but not touching */
-        }
-        .category-tabs .nav-link {
-            font-weight: 500;
-            color: #495057; /* Dark grey for tabs */
-            transition: color 0.5s ease, background-color 0.5s ease;
-            border: 1px solid transparent; /* Make border transparent */
-            border-radius: 8px; /* Rounded corners */
-            padding: 8px 16px; /* Adjust padding as needed */
-        }
-        .category-tabs .nav-link:hover {
-            background-color: #e9ecef; /* Slightly darker background on hover */
-            color: #212529; /* Darker text on hover */
-        }
-        .category-tabs .nav-link.active {
-            font-weight: 600;
-            color: #0d6efd; /* Bootstrap primary blue */
-            background-color: #e9ecef; /* Light grey background for active tab */
-            border-color: #e9ecef; /* Match border to background for a "no border" look */
-            transition: color 0.5s ease, background-color 0.5s ease, border-color 0.5s ease;
-        }
-        /* --- END Category Tabs CSS Changes --- */
-
-        /* Search box container sizing */
-        .search-box {
-            max-width: 500px; /* Keep a max-width for desktop for better aesthetics */
-            margin: 0 auto; /* Centered without bottom margin, will be set by mb-* class */
+        /* CSS Variables for a Themed, Modern UI */
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --card-bg-color: #ffffff;
+            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+            --card-hover-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            --border-color: #dee2e6;
+            --input-bg-color: #ffffff;
+            --input-border-color: #ced4da;
+            --primary-color: #007bff;
+            --primary-hover-color: #0056b3;
+            --header-bg: rgba(248, 249, 250, 0.85); /* Semi-transparent for a modern effect */
+            --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --header-height: 80px; /* NEW: A variable for the header height, default value */
         }
 
-        /* Add transitions to elements that change color/background */
-        .form-control,
-        .btn,
-        .dropdown-menu,
-        .dropdown-item {
-            transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-        }
-
-        /* Dark mode styles (matched to the look you desired) */
         body.dark-mode {
-            background-color: #121212; /* Very dark background */
-            color: #e0e0e0; /* Light text for dark mode */
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg-color: #1e1e1e;
+            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --card-hover-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            --border-color: #333;
+            --input-bg-color: #282828;
+            --input-border-color: #444;
+            --header-bg: rgba(22, 22, 22, 0.85);
+            --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
         }
-        body.dark-mode .movie-card {
-            background-color: #1e1e1e; /* Slightly lighter dark for cards */
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3); /* Darker shadow for more depth */
-            color: #e0e0e0; /* Light text for cards in dark mode */
-        }
-        body.dark-mode .movie-card:hover {
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-        }
-
-        /* --- START Dark Mode Category Tabs CSS Changes --- */
-        body.dark-mode .category-tabs {
-            border-bottom: none; /* Remove the bottom line from the entire tab container in dark mode */
-        }
-        body.dark-mode .category-tabs .nav-link {
-            color: #bbbbbb; /* Lighter grey for inactive tabs */
-            background-color: #1e1e1e; /* Dark background for inactive tabs */
-            border-color: #1e1e1e; /* Match background to hide border */
-        }
-        body.dark-mode .category-tabs .nav-link.active {
-            font-weight: 600;
-            color: #0d6efd; /* Keep Bootstrap primary blue */
-            background-color: #2c3136; /* Darker blue background for active tab */
-            border-color: #2c3136; /* Match background to hide border */
-        }
-        /* --- END Dark Mode Category Tabs CSS Changes --- */
-
-        /* Search input styling for clarity in both modes */
-        .form-control {
-            border: 1px solid #ced4da; /* Default light mode border */
-            background-color: #fff; /* Explicitly white for light mode */
-            color: #212529; /* Dark text for light mode */
-        }
-        .form-control::placeholder {
-            color: #6c757d; /* Default placeholder color */
+        /* Make close button visible in dark mode */
+        body.dark-mode .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
         }
 
-        body.dark-mode .form-control {
-            background-color: #282828; /* Darker input background for better contrast */
-            color: #e0e0e0; /* Light text for input */
-            border-color: #555; /* Lighter border for contrast */
-        }
-        body.dark-mode .form-control::placeholder {
-            color: #bbb; /* Lighter placeholder text for better visibility */
-        }
-
-        /* Keep Bootstrap's primary and success buttons the same color */
-        .btn-primary {
-            background-color: #0d6efd;
-            border-color: #0d6efd; /* Ensure border matches background */
-            color: white;
-        }
-        .btn-primary:hover {
-            background-color: #0b5ed7;
-            border-color: #0b5ed7;
-        }
-        body.dark-mode .btn-primary,
-        body.dark-mode .btn-primary:hover {
-            color: white; /* Ensure text remains white for these buttons */
+        /* Base Body Styles */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            padding-top: var(--header-height); /* NEW: Use the dynamic variable */
+            overflow-x: hidden; /* NEW: PREVENT HORIZONTAL SCROLLING */
         }
 
-        body.dark-mode .dropdown-menu {
-            background-color: #1e1e1e; /* Darker background for dropdown */
-            border-color: #333;
-        }
-        body.dark-mode .dropdown-item {
-            color: #e0e0e0; /* Light text for dropdown items */
-        }
-        body.dark-mode .dropdown-item:hover {
-            background-color: #333; /* Darker hover background */
-            color: white;
-        }
-        body.dark-mode #loadingSpinner {
-            color: #0d6efd !important; /* Ensure spinner is visible in dark mode, keeping primary color */
-        }
-
-        /* Top-right buttons container */
-        .top-right-buttons {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            display: flex;
-            gap: 0.5rem; /* Space between buttons */
-            z-index: 1000;
-        }
-
-        /* Toggle button (dark mode) and Settings button styling */
-        .top-right-buttons button {
-            background-color: #333; /* dark background for both */
-            color: white;
-            border: none;
-            border-radius: 0.375rem;
-            padding: 0.5rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.3s ease;
-            width: 2.5rem;
-            height: 2.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        .top-right-buttons button:hover {
-            background-color: #555;
-        }
-        /* Icon size for both buttons */
-        .top-right-buttons button i {
-            font-size: 1.25rem;
-        }
-
-        /* Hide the dropdown arrow for the settings button */
-        #settingsDropdown::after {
-            display: none;
-        }
-
-        /* Dropdown menu styling */
-        .dropdown-menu {
-            background-color: white;
-            border: 1px solid rgba(0, 0, 0, 0.15);
-            border-radius: 0.375rem;
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
-            padding: 0.5rem 0;
-            min-width: 10rem;
-        }
-        body.dark-mode .dropdown-menu {
-            background-color: #1e1e1e; /* Darker background for dropdown */
-            border-color: #333;
-        }
-
-        .dropdown-item {
-            color: #212529;
-            padding: 0.25rem 1rem;
-            transition: background-color 0.15s ease-in-out;
-            cursor: pointer;
-        }
-        body.dark-mode .dropdown-item {
-            color: #e0e0e0; /* Light text for dropdown items */
-        }
-
-        .dropdown-item:hover,
-        .dropdown-item:focus {
-            background-color: #f8f9fa;
-            color: #1e1e1e;
-        }
-        body.dark-mode .dropdown-item:hover,
-        body.dark-mode .dropdown-item:focus {
-            background-color: #333; /* Darker hover background */
-            color: white;
-        }
-
-        /* --- Responsive Styles for Mobile (under 768px) --- */
-        @media (max-width: 767.98px) {
-            body {
-                padding-top: 2rem; /* Adjusted top padding for mobile */
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
-            .container {
-                padding-left: 0; /* Remove container padding if body padding is sufficient */
-                padding-right: 0;
-            }
-
-            /* Adjust heading spacing for mobile now that it's an image */
-            .d-flex.justify-content-center.align-items-center {
-                margin-bottom: 2rem !important; /* Consistent spacing for mobile header */
-                flex-direction: column; /* Stack image and button */
-                gap: 1rem; /* Space between them */
-            }
-            #languageHeaderImage {
-                margin-bottom: 0; /* Remove extra margin if stacked */
-            }
-
-            .search-box {
-                margin-bottom: 2rem !important; /* Consistent spacing for mobile search box */
-                padding: 0;
-            }
-
-            .input-group {
-                flex-direction: row;
-                flex-wrap: nowrap;
-            }
-
-            .form-control-lg {
-                flex-grow: 1;
-                min-width: 0;
-            }
-
-            .btn-lg {
-                flex-shrink: 0;
-                padding: 0.6rem 0.75rem;
-                font-size: 1rem;
-            }
-
-            .category-tabs {
-                flex-wrap: wrap;
-                justify-content: center;
-                margin-top: 1rem !important;
-                margin-bottom: 2rem !important; /* Consistent spacing for mobile tabs */
-            }
-
-            .category-tabs .nav-item {
-                flex-grow: 1;
-                text-align: center;
-                margin-bottom: 0.5rem;
-            }
-
-            .category-tabs .nav-link {
-                padding: 0.5rem 0.75rem;
-                font-size: 0.9rem;
-            }
-
-            .row-cols-1.row-cols-sm-2.row-cols-md-4.row-cols-lg-5.row-cols-xl-6 {
-                --bs-gutter-x: 0.75rem;
-                --bs-gutter-y: 0.75rem;
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            }
-
-            .movie-card {
-                margin-bottom: 0.75rem;
-            }
-
-            .movie-img {
-                height: 200px;
-            }
-
-            .movie-title {
-                font-size: 0.85rem;
-                padding: 10px;
-            }
-
-            .load-more-container {
-                margin: 30px 0;
-            }
-
-            #loadMoreBtn {
-                padding: 8px 20px;
-                font-size: 1rem;
-            }
-
-            .top-right-buttons {
-                right: 0.5rem; /* Adjust position for smaller screens */
-                top: 0.5rem;
-            }
-        }
-
-        /* Styles for the loading screen */
-        #loadingScreen {
+        /* --- Header and Navigation --- */
+        .app-header {
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            z-index: 1030;
+            padding: 1rem 1rem;
+            background-color: var(--header-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--header-shadow);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-logo {
+            height: 30px;
+            width: auto;
+        }
+
+        /* --- Styles for Logo Dropdown --- */
+        .logo-dropdown-container {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .logo-dropdown-toggle {
+            color: var(--text-color);
+            opacity: 0.6;
+            transition: opacity 0.2s ease;
+        }
+        .logo-dropdown-toggle:hover {
+            color: var(--text-color);
+            opacity: 1;
+        }
+        /* Hide the default bootstrap caret since we are using an icon */
+        .logo-dropdown-toggle::after {
+            display: none;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--card-bg-color);
+        }
+
+        .nav-link.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* --- Search Bar in Header (Layout from all.html) --- */
+        .header-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-search .form-control {
+            background-color: var(--input-bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--input-border-color);
+            border-radius: 0.5rem;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+            height: calc(1.5em + 1rem + 2px); /* Ensures the input has a fixed height */
+        }
+
+        .header-search .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(var(--primary-color), 0.25);
+            border-color: var(--primary-color);
+        }
+        
+        /* NEW RULE for placeholder text in dark mode */
+        body.dark-mode .header-search .form-control::placeholder {
+            color: #888; /* A lighter gray for visibility */
+            opacity: 1; /* Ensure it's not transparent */
+        }
+        
+        /* ADJUSTMENTS FOR SEARCH BUTTON */
+        .header-search .btn-primary {
+            /* Remove default button padding */
+            padding: 0; 
+            /* Set a fixed size to match the input height */
+            height: calc(1.5em + 1rem + 2px);
+            width: calc(1.5em + 1rem + 2px); 
+            /* Vertically center the icon */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Make it a little smaller by reducing font size */
+            font-size: 1.1rem;
+        }
+        /* END ADJUSTMENTS */
+        
+        .dropdown-menu {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            border-radius: 0.5rem;
+        }
+
+        .dropdown-item {
+            color: var(--text-color);
+        }
+
+        .dropdown-item:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        
+        body.dark-mode .dropdown-item:hover {
+            background-color: rgba(255,255,255,0.05);
+        }
+        
+        /* --- Main Content & Movie Grid --- */
+        .movie-grid {
+            padding: 1.5rem 0;
+        }
+        
+        /* --- STYLES FOR THE MOVIE TITLE BAR --- */
+        .movie-card .movie-title {
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: normal;
+            word-break: break-word;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            height: 4.0em;
+            text-align: center;
+        }
+
+        .movie-card {
+            background-color: var(--card-bg-color);
+            border-radius: 0.75rem;
+            border: none;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+        
+        .movie-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-img {
             width: 100%;
-            height: 100%;
-            background-color: #f8f9fa; /* Default light background */
+            aspect-ratio: 2 / 3; /* For a consistent movie poster shape */
+            object-fit: cover;
+            background-color: var(--bg-color); /* Placeholder color while loading */
+        }
+        
+        /* --- Load More & Spinner --- */
+        .load-more-container {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover-color);
+            border-color: var(--primary-hover-color);
+        }
+
+        #loadingSpinner {
+            display: none;
+        }
+        
+        /* --- Loading Screen --- */
+        #loadingScreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-color);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 9999; /* Ensure it's on top */
+            z-index: 9999;
             opacity: 1;
             transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
             visibility: visible;
@@ -396,88 +272,160 @@
             visibility: hidden;
         }
 
-        body.dark-mode #loadingScreen {
-            background-color: #121212; /* Dark mode background for loading screen */
+        /* --- Modal Styling --- */
+        .modal-content {
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
         }
-    
-/* Dark mode modal support */
-body.dark-mode .modal-content.dark-mode-support {
-    background-color: #2c2c2c;
-    color: #e0e0e0;
-}
-body.dark-mode .modal-footer .btn-secondary {
-    background-color: #444;
-    border-color: #444;
-}
-body.dark-mode .modal-footer .btn-secondary:hover {
-    background-color: #555;
-    border-color: #555;
-}
 
-</style>
+        /* New rule to remove the header border in modals */
+        .modal-header {
+            border-bottom: none;
+        }
+
+        .modal-header h5 {
+            font-weight: bold;
+        }
+
+        /* Fix for list-group-item theming */
+        .modal-body .list-group-item {
+            cursor: pointer;
+            color: var(--text-color);
+            background-color: transparent;
+            border-color: var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+        /* Added for highlighting selected options */
+        .modal-body .list-group-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        /* New rule for dark mode active item */
+        body.dark-mode .modal-body .list-group-item.active {
+            background-color: var(--input-border-color);
+            color: var(--text-color);
+            border-color: var(--input-border-color);
+        }
+        .modal-body .list-group-item:hover {
+            background-color: var(--border-color); /* A subtle hover color */
+        }
+        
+        body.dark-mode .modal-body .list-group-item:hover {
+            background-color: var(--input-bg-color); /* A darker hover color */
+        }
+        
+        /* Updated rule for the red outline on the close button */
+        .modal-body .btn-secondary[data-bs-dismiss="modal"] {
+            border-color: #dc3545; /* Red color */
+            color: #dc3545;
+            background-color: transparent; /* This line removes the grey filling */
+            transition: all 0.2s ease;
+        }
+        .modal-body .btn-secondary[data-bs-dismiss="modal"]:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* --- Responsive Header Layout (from all.html) --- */
+        @media (min-width: 992px) {
+            .header-main-content { flex-grow: 1; justify-content: center; }
+            .header-search { max-width: 500px; width: 100%; }
+        }
+
+        @media (max-width: 991.98px) {
+            .header-main-content { order: 3; width: 100%; margin-top: 1rem; }
+            .header-search { flex-grow: 1; }
+        }
+
+        /* NEW: Mobile-specific adjustments to prevent overflow */
+        @media (max-width: 575.98px) {
+            .app-header .container-fluid {
+                padding: 0.75rem 0.5rem; /* Reduce padding to save space */
+            }
+            .header-center-nav .nav-link {
+                padding: 0.5rem 0.5rem; /* Smaller padding for nav links */
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* NEW: Responsive grid to handle column widths and gutters */
+        .movie-grid .row {
+            --bs-gutter-x: 0.75rem;
+            --bs-gutter-y: 0.75rem;
+        }
+        .movie-grid .col {
+            padding: var(--bs-gutter-y) var(--bs-gutter-x);
+        }
+
+        /* Extra Small devices (mobile) - 3 columns */
+        @media (max-width: 575.98px) {
+            .movie-grid .row {
+                --bs-gutter-x: 0.5rem;
+                --bs-gutter-y: 0.5rem;
+            }
+            .movie-grid .col {
+                width: 33.333333%;
+                flex: 0 0 auto;
+            }
+        }
+        
+        /* Small devices (tablets) - 4 columns */
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            .movie-grid .row {
+                --bs-gutter-x: 0.75rem;
+                --bs-gutter-y: 0.75rem;
+            }
+            .movie-grid .col {
+                width: 25%;
+                flex: 0 0 auto;
+            }
+        }
+
+        /* Medium devices (desktops) - 5 columns */
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            .movie-grid .row {
+                --bs-gutter-x: 1rem;
+                --bs-gutter-y: 1rem;
+            }
+            .movie-grid .col {
+                width: 20%;
+                flex: 0 0 auto;
+            }
+        }
+        
+        /* Large devices (desktops) - 6 columns */
+        @media (min-width: 992px) {
+            .movie-grid .row {
+                --bs-gutter-x: 1.5rem;
+                --bs-gutter-y: 1.5rem;
+            }
+            .movie-grid .col {
+                width: 16.666667%;
+                flex: 0 0 auto;
+            }
+        }
+    </style>
 </head>
 <body>
+
     <div id="loadingScreen">
         <img id="loadingImage" src="/static/thiraiblack.png" alt="Loading..." style="max-width: 250px;">
     </div>
 
-    <div class="container">
-        <div class="top-right-buttons">
-            <div class="dropdown">
-                <button class="btn btn-secondary" type="button" id="settingsDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Settings">
-                    <i class="bi bi-gear-fill"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="settingsDropdown">
-                    <li><h6 class="dropdown-header">Preferred Language</h6></li>
-                    {% set all_languages = ['tamil', 'hindi', 'telugu', 'malayalam', 'kannada', 'bengali', 'marathi', 'punjabi'] %}
-                    {% for lang_option in all_languages %}
-                    <li><a class="dropdown-item preferred-lang-option" href="#" data-language="{{ lang_option }}">{{ lang_option|title }}</a></li>
-                    {% endfor %}
-                    <li id="disableLangOptionLi"><a class="dropdown-item text-danger" href="#" id="disablePreferredLanguage">Disable Preferred Language</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><h6 class="dropdown-header">Appearance</h6></li>
-                    <li><a class="dropdown-item theme-option" href="#" data-theme="light">Light</a></li>
-                    <li><a class="dropdown-item theme-option" href="#" data-theme="dark">Dark</a></li>
-                    <li><a class="dropdown-item theme-option" href="#" data-theme="system">System Default</a></li>
-<li><hr class="dropdown-divider"></li>
-<li><a class="dropdown-item" href="#" id="aboutButton">About</a></li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="d-flex justify-content-center align-items-center mb-5 flex-grow-1">
-            <!-- Wrapped the logo image with an anchor tag to redirect to the main page -->
-            <a href="/">
-                <img id="languageHeaderImage" src="/static/favicon.png" alt="Language Header" class="img-fluid" style="max-width: 250px;">
-            </a>
-        </div>
-
-        <div class="search-box mb-5">
-            <form id="searchForm" action="/search/{{ language }}" method="POST" class="mb-0">
-                <div class="input-group">
-                    <input type="text" name="movie_title" id="searchInput" class="form-control form-control-lg"
-                           placeholder="Search movies..." value="{{ search if search else '' }}">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-search"></i> Search
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <ul class="nav nav-tabs category-tabs mb-5 mt-0 justify-content-center">
-            <li class="nav-item">
-                <a class="nav-link {% if category == 'recent' %}active{% endif %}"
-                   href="/language/{{ language }}?category=recent">Recently Added</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {% if category == 'popular' %}active{% endif %}"
-                   href="/language/{{ language }}?category=popular">Most Popular</a>
-            </li>
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-success" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Languages
+    <header class="app-header">
+        <div class="container-fluid d-flex flex-wrap align-items-center">
+            <div class="dropdown logo-dropdown-container me-lg-4">
+                <a id="logoLink" href="/">
+                    <img id="headerLogo" src="/static/thiraiblack.png" alt="Thirai Logo" class="header-logo">
                 </a>
-                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <a href="#" class="dropdown-toggle logo-dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="languagesDropdown">
+                    <li><h6 class="dropdown-header">Languages</h6></li>
                     <li><a class="dropdown-item" href="/language/tamil">Tamil</a></li>
                     <li><a class="dropdown-item" href="/language/hindi">Hindi</a></li>
                     <li><a class="dropdown-item" href="/language/telugu">Telugu</a></li>
@@ -486,17 +434,40 @@ body.dark-mode .modal-footer .btn-secondary:hover {
                     <li><a class="dropdown-item" href="/language/bengali">Bengali</a></li>
                     <li><a class="dropdown-item" href="/language/marathi">Marathi</a></li>
                     <li><a class="dropdown-item" href="/language/punjabi">Punjabi</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <a class="dropdown-item" href="#" id="settingsButton" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                        <i class="bi bi-gear-fill me-2"></i>Settings
+                      </a>
+                    </li>
                 </ul>
-            </li>
-        </ul>
+            </div>
+            <div class="d-flex justify-content-center flex-grow-1 header-main-content">
+                <form id="searchForm" action="/search/{{ language }}" method="POST" class="header-search">
+                    <input type="text" name="movie_title" id="searchInput" class="form-control" placeholder="Search {{ language|title }} movies..." value="{{ search if search else '' }}">
+                    <button type="submit" class="btn btn-primary" title="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
 
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-4" id="moviesContainer">
+            <div class="d-flex align-items-center ms-auto">
+                <div class="d-flex align-items-center gap-2 header-center-nav me-3">
+                    <a class="nav-link" href="/all">Home</a>
+                    <a class="nav-link {% if category == 'recent' %}active{% endif %}" href="/language/{{ language }}?category=recent">Recent</a>
+                    <a class="nav-link {% if category == 'popular' %}active{% endif %}" href="/language/{{ language }}?category=popular">Popular</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container movie-grid">
+        <div class="row" id="moviesContainer">
             {% for movie in movies %}
             <div class="col">
-                <div class="movie-card h-100">
+                <div class="movie-card">
                     <a href="/watch?url={{ movie.page_url|urlencode }}&title={{ movie.title|urlencode }}" class="movie-link">
-                        <img src="{{ movie.img_url }}" class="movie-img" alt="{{ movie.title }}"
-                             onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'" loading="lazy">
+                        <img src="{{ movie.img_url }}" class="movie-img" alt="{{ movie.title }}" onerror="this.src='https://via.placeholder.com/400x600?text=No+Image'" loading="lazy">
                         <div class="movie-title">{{ movie.title }}</div>
                     </a>
                 </div>
@@ -505,142 +476,211 @@ body.dark-mode .modal-footer .btn-secondary:hover {
         </div>
 
         <div class="load-more-container">
-            <button id="loadMoreBtn" class="btn btn-primary" data-next-page="{{ next_page }}">
-                Load More
-            </button>
+            <button id="loadMoreBtn" class="btn btn-primary" data-next-page="{{ next_page }}">Load More</button>
             <div id="loadingSpinner" class="spinner-border text-primary mt-3" role="status">
                 <span class="visually-hidden">Loading...</span>
             </div>
         </div>
+    </main>
+    
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="aboutModalLabel">About Thirai</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>Thirai does not store any media on its servers, and only embeds media hosted by 3rd party services.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
-// About button event listener
-document.getElementById('aboutButton').addEventListener('click', function (event) {
-    event.preventDefault();
-    const aboutModal = new bootstrap.Modal(document.getElementById('aboutModal'));
-    aboutModal.show();
-});
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="h6 mb-3">Appearance</p>
+                    <div class="list-group mb-4">
+                        <a class="list-group-item list-group-item-action theme-option" href="#" data-theme="light">Light</a>
+                        <a class="list-group-item list-group-item-action theme-option" href="#" data-theme="dark">Dark</a>
+                        <a class="list-group-item list-group-item-action theme-option" href="#" data-theme="system">System Default</a>
+                    </div>
+                    <p class="h6 mb-3">Preferred Language</p>
+                    <div class="list-group mb-4">
+                        <a class="list-group-item list-group-item-action preferred-lang-option" href="#" data-language="all">All Languages</a>
+                        {% set all_languages = ['tamil', 'hindi', 'telugu', 'malayalam', 'kannada', 'bengali', 'marathi', 'punjabi'] %}
+                        {% for lang_option in all_languages %}
+                        <a class="list-group-item list-group-item-action preferred-lang-option" href="#" data-language="{{ lang_option }}">{{ lang_option|title }}</a>
+                        {% endfor %}
+                    </div>
+                    <button class="btn btn-outline-danger w-100 mb-3" id="disablePreferredLanguageBtn" style="display: none;">Disable Language Preference</button>
+                    <button class="btn btn-outline-secondary w-100 mb-3" id="aboutButtonInModal">About</button>
+                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Dark mode toggle functionality
-        const body = document.body;
-        const faviconLink = document.getElementById('faviconLink');
-        const languageHeaderImage = document.getElementById('languageHeaderImage');
+        // --- DYNAMIC PADDING FIX FOR HEADER ---
+        const header = document.querySelector('.app-header');
+        const root = document.documentElement;
 
-        const preferredLangOptions = document.querySelectorAll('.preferred-lang-option');
-        const disablePreferredLanguageBtn = document.getElementById('disablePreferredLanguage');
-        const disableLangOptionLi = document.getElementById('disableLangOptionLi');
-
-        const themeOptions = document.querySelectorAll('.theme-option');
-
-        const loadingScreen = document.getElementById('loadingScreen');
-        const loadingImage = document.getElementById('loadingImage');
-
-        let pageLoaded = false;
-        let minTimeElapsed = false;
-
-        function updateFaviconAndHeaderImage(isDarkMode) {
-            if (isDarkMode) {
-                faviconLink.href = '/static/favicon.png'; // Assuming favicon.png is for dark mode
-            } else {
-                faviconLink.href = '/static/faviconlight.png'; // Assuming faviconlight.png is for light mode
-            }
-
-            if (isDarkMode) {
-                languageHeaderImage.src = '/static/thiraiwhite.png';
-            } else {
-                languageHeaderImage.src = '/static/thiraiblack.png';
+        function setHeaderHeightVar() {
+            if (header) {
+                root.style.setProperty('--header-height', `${header.offsetHeight}px`);
             }
         }
 
-        function updateLoadingImage(isDarkMode) {
-            if (isDarkMode) {
-                loadingImage.src = '/static/thiraiwhite.png';
-            } else {
-                loadingImage.src = '/static/thiraiblack.png';
-            }
+        // Set the height on initial load
+        setHeaderHeightVar();
+
+        // Recalculate on window resize, in case the header height changes
+        window.addEventListener('resize', setHeaderHeightVar);
+
+        // --- Element Selectors ---
+        const body = document.body;
+        const faviconLink = document.getElementById('faviconLink');
+        const headerLogo = document.getElementById('headerLogo');
+        const loadingImage = document.getElementById('loadingImage');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const logoLink = document.getElementById('logoLink');
+        
+        const preferredLangOptions = document.querySelectorAll('.preferred-lang-option');
+        const disablePreferredLanguageBtn = document.getElementById('disablePreferredLanguageBtn');
+        const themeOptions = document.querySelectorAll('.theme-option');
+
+        // --- THEME MANAGEMENT ---
+        function updateThemeAssets(isDarkMode) {
+            const lightLogo = '/static/thiraiblack.png';
+            const darkLogo = '/static/thiraiwhite.png';
+            
+            faviconLink.href = isDarkMode ? '/static/favicon.png' : '/static/faviconlight.png';
+            headerLogo.src = isDarkMode ? darkLogo : lightLogo;
+            loadingImage.src = isDarkMode ? darkLogo : lightLogo;
         }
 
         function applyTheme(theme) {
+            let isDarkMode;
             if (theme === 'dark') {
                 body.classList.add('dark-mode');
                 localStorage.setItem('theme', 'dark');
+                isDarkMode = true;
             } else if (theme === 'light') {
                 body.classList.remove('dark-mode');
                 localStorage.setItem('theme', 'light');
+                isDarkMode = false;
             } else { // System default
                 localStorage.removeItem('theme');
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (isDarkMode) {
                     body.classList.add('dark-mode');
                 } else {
                     body.classList.remove('dark-mode');
                 }
             }
-            updateFaviconAndHeaderImage(body.classList.contains('dark-mode'));
-            updateLoadingImage(body.classList.contains('dark-mode'));
+            updateThemeAssets(isDarkMode);
         }
 
         // Apply theme on initial load
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) {
-            applyTheme(savedTheme);
-        } else {
-            applyTheme('system');
+        applyTheme(localStorage.getItem('theme') || 'system');
+        
+        // Listen for system theme changes
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (!localStorage.getItem('theme')) { // Only apply if theme is 'system'
+                    applyTheme('system');
+                }
+            });
         }
+        
+        // Function to set the active class on the correct theme option
+        function updateActiveThemeOption(theme) {
+            themeOptions.forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.theme === theme) {
+                    option.classList.add('active');
+                }
+            });
+        }
+        // Apply active class on initial load
+        updateActiveThemeOption(localStorage.getItem('theme') || 'system');
 
-        // Event listeners for theme options
+        // Event listeners for theme options in dropdown
         themeOptions.forEach(option => {
             option.addEventListener('click', (event) => {
                 event.preventDefault();
                 const selectedTheme = event.currentTarget.dataset.theme;
                 applyTheme(selectedTheme);
+                updateActiveThemeOption(selectedTheme);
             });
         });
 
-        // Listen for system theme changes if no explicit theme is set
-        if (window.matchMedia) {
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-                if (!localStorage.getItem('theme')) {
-                    applyTheme('system');
+        // --- PREFERRED LANGUAGE ---
+        function updateDisableBtnVisibility() {
+            // UPDATED: Show the disable button if any language preference is set.
+            if (localStorage.getItem('preferred-language')) {
+                disablePreferredLanguageBtn.style.display = 'block';
+            } else {
+                disablePreferredLanguageBtn.style.display = 'none';
+            }
+        }
+        
+        // Function to set the active class on the correct language option
+        function updateActiveLanguageOption(language) {
+            preferredLangOptions.forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.language === language) {
+                    option.classList.add('active');
                 }
             });
         }
-
-        // Function to update the visibility of the "Disable Preferred Language" option
-        function updateDisableOptionVisibility() {
-            // Check if a preferred language is actually set in localStorage
-            const preferredLanguage = localStorage.getItem('preferred-language');
-
-            if (preferredLanguage) { // If a preferred language exists (is not null or undefined)
-                disableLangOptionLi.style.display = 'block'; // Show the option
+        
+        // Function to update the logo link based on preferred language
+        function updateLogoLink(language) {
+            if (language === 'all') {
+                logoLink.href = '/all';
             } else {
-                disableLangOptionLi.style.display = 'none'; // Hide the option
+                logoLink.href = '/';
             }
         }
 
-        // Call the function on initial load to set the correct visibility
-        updateDisableOptionVisibility();
+        // Check on page load
+        const storedLanguage = localStorage.getItem('preferred-language');
+        updateDisableBtnVisibility();
+        updateActiveLanguageOption(storedLanguage);
+        updateLogoLink(storedLanguage);
 
-        // Event listeners for preferred language options
         preferredLangOptions.forEach(option => {
             option.addEventListener('click', (event) => {
                 event.preventDefault();
                 const selectedLanguage = event.currentTarget.dataset.language;
                 localStorage.setItem('preferred-language', selectedLanguage);
-                updateDisableOptionVisibility(); // Update visibility after setting a language
+                updateDisableBtnVisibility();
+                updateActiveLanguageOption(selectedLanguage);
+                updateLogoLink(selectedLanguage);
             });
         });
 
-        // Event listener for disabling preferred language
         disablePreferredLanguageBtn.addEventListener('click', (event) => {
             event.preventDefault();
-            localStorage.removeItem('preferred-language'); // Remove the stored language
-            updateDisableOptionVisibility(); // Update visibility after removing the language
+            localStorage.removeItem('preferred-language');
+            updateDisableBtnVisibility();
+            updateActiveLanguageOption(null); // Remove active class from all language options
+            updateLogoLink(null); // Reset logo link to default
         });
+        
+        // --- LOADING SCREEN ---
+        let pageLoaded = false;
+        let minTimeElapsed = false;
 
-        // Loading screen functionality
         function hideLoadingScreen() {
             if (pageLoaded && minTimeElapsed) {
                 loadingScreen.classList.add('fade-out');
@@ -658,9 +698,9 @@ document.getElementById('aboutButton').addEventListener('click', function (event
         setTimeout(() => {
             minTimeElapsed = true;
             hideLoadingScreen();
-        }, 1000);
+        }, 800);
 
-        // Load More Button functionality
+        // --- LOAD MORE MOVIES ---
         document.getElementById('loadMoreBtn').addEventListener('click', function() {
             const btn = this;
             const spinner = document.getElementById('loadingSpinner');
@@ -668,138 +708,78 @@ document.getElementById('aboutButton').addEventListener('click', function (event
             const language = "{{ language }}";
             const category = "{{ category }}";
 
-            btn.disabled = true;
+            btn.style.display = 'none';
             spinner.style.display = 'block';
 
-            const fetchPage = (pageNumber) =>
-                fetch(`/language/${language}?category=${category}&page=${pageNumber}`, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                })
-                .then(res => {
-                    if (!res.ok) {
-                        throw new Error(`HTTP error! status: ${res.status}`);
-                    }
-                    return res.json();
-                });
-
-            // Fetch the current next page and the one after it for better pre-loading
-            Promise.all([
-                fetchPage(nextPage),
-                fetchPage(nextPage + 1)
-            ])
-            .then(dataArray => {
-                let combinedMovies = [];
-                let hasMore = false;
-
-                // Process data from the first fetch (current next page)
-                if (dataArray[0] && dataArray[0].movies) {
-                    combinedMovies = combinedMovies.concat(dataArray[0].movies);
-                    // Update nextPage based on the first response
-                    nextPage = dataArray[0].next_page;
-                    hasMore = dataArray[0].has_more;
-                }
-
-                // Process data from the second fetch (page after current next page)
-                // This is primarily to determine 'hasMore' more accurately for the *next* load
-                if (dataArray[1] && dataArray[1].movies) {
-                    // Only concatenate if the first fetch didn't return enough movies or for pre-loading purposes
-                    // For simple load more, you might only need dataArray[0]
-                    // combinedMovies = combinedMovies.concat(dataArray[1].movies);
-                    // The 'nextPage' and 'hasMore' from dataArray[1] are more relevant for the *next* click
-                    hasMore = dataArray[1].has_more;
-                    nextPage = dataArray[1].next_page;
-                }
-
-
-                if (combinedMovies.length > 0) {
+            fetch(`/language/${language}?category=${category}&page=${nextPage}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.ok ? res.json() : Promise.reject(res.status))
+            .then(data => {
+                if (data.movies && data.movies.length > 0) {
                     const moviesContainer = document.getElementById('moviesContainer');
-                    combinedMovies.forEach(movie => {
+                    const moviesHtml = data.movies.map(movie => {
                         const moviePageUrlEncoded = encodeURIComponent(movie.page_url);
                         const movieTitleEncoded = encodeURIComponent(movie.title);
-
-                        const movieHtml = `
+                        return `
                             <div class="col">
-                                <div class="movie-card h-100">
+                                <div class="movie-card">
                                     <a href="/watch?url=${moviePageUrlEncoded}&title=${movieTitleEncoded}" class="movie-link">
-                                        <img src="${movie.img_url}" class="movie-img" alt="${movie.title}"
-                                             onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'" loading="lazy">
+                                        <img src="${movie.img_url}" class="movie-img" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/400x600?text=No+Image'" loading="lazy">
                                         <div class="movie-title">${movie.title}</div>
                                     </a>
                                 </div>
                             </div>
                         `;
-                        moviesContainer.insertAdjacentHTML('beforeend', movieHtml);
-                    });
+                    }).join('');
+                    moviesContainer.insertAdjacentHTML('beforeend', moviesHtml);
 
-                    btn.dataset.nextPage = nextPage; // Update for the next click
-                    if (!hasMore) { // If the *next* page has no more, hide the button
+                    if (data.has_more) {
+                        btn.dataset.next_page = data.next_page;
+                        btn.style.display = 'inline-block';
+                    } else {
                         btn.style.display = 'none';
                     }
                 } else {
-                    // If no movies were returned by the current fetch, hide the button
                     btn.style.display = 'none';
                 }
-
             })
             .catch(error => {
                 console.error('Error loading more movies:', error);
-                btn.textContent = 'Error loading movies, please try again.';
-                btn.disabled = false;
+                btn.textContent = 'Error';
+                btn.style.display = 'inline-block';
             })
             .finally(() => {
                 spinner.style.display = 'none';
-                btn.disabled = false;
             });
         });
 
-        // Search input validation
+        // --- About Modal and Settings Modal Fix ---
+        const settingsModalElement = document.getElementById('settingsModal');
+        const settingsModal = new bootstrap.Modal(settingsModalElement);
+        const aboutModalElement = document.getElementById('aboutModal');
+        const aboutModal = new bootstrap.Modal(aboutModalElement);
+
+        document.getElementById('aboutButtonInModal').addEventListener('click', function (event) {
+            event.preventDefault();
+            settingsModal.hide();
+            aboutModal.show();
+        });
+
+        aboutModalElement.addEventListener('hidden.bs.modal', function () {
+            settingsModal.show();
+        });
+
+        // --- SEARCH VALIDATION ---
         const searchForm = document.getElementById('searchForm');
         const searchInput = document.getElementById('searchInput');
 
         searchForm.addEventListener('submit', function(event) {
             if (searchInput.value.trim() === '') {
-                event.preventDefault(); // Prevent form submission
-                searchInput.classList.add('is-invalid', 'border-danger'); // Add Bootstrap's invalid class and red border
-            } else {
-                searchInput.classList.remove('is-invalid', 'border-danger'); // Remove if valid
+                event.preventDefault(); 
+                searchInput.focus();
             }
         });
-
-        // Remove highlight when user starts typing
-        searchInput.addEventListener('input', function() {
-            if (searchInput.classList.contains('is-invalid')) {
-                searchInput.classList.remove('is-invalid', 'border-danger');
-            }
-        });
-    
-// About button event listener
-document.getElementById('aboutButton').addEventListener('click', function (event) {
-    event.preventDefault();
-    const aboutModal = new bootstrap.Modal(document.getElementById('aboutModal'));
-    aboutModal.show();
-});
-
-</script>
-
-
-<div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content bg-light text-dark dark-mode-support">
-      <div class="modal-header border-0">
-        <h5 class="modal-title" id="aboutModalLabel">About Thirai</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        Thirai does not store any media on its servers, and only embeds media hosted by 3rd party services.
-      </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-
+    </script>
 </body>
 </html>

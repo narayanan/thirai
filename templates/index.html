@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Open Graph Meta Tags (for Discord, Facebook, etc.) -->
-<meta property="og:title" content="Thirai">
+    <meta property="og:title" content="Thirai">
 <meta property="og:description" content="Access South-Asian movies online on your device.">
 <meta property="og:image" content="https://thirai.onrender.com/static/favicon.png">
 <meta property="og:url" content="https://thirai.onrender.com/">
 <meta property="og:type" content="website">
 
-<!-- Twitter Card (optional, for Twitter previews) -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Thirai">
 <meta name="twitter:description" content="Access South-Asian movies online on your device.">
@@ -250,26 +248,105 @@
         /* Style for the install button */
         #installAppButton {
             display: none; /* Hidden by default */
-            margin: 1.5rem auto; /* Center it */
-            background-color: #28a745; /* Green for install */
-            color: white;
-            border: none;
+        }
+        
+        /* New Outlined Button Style */
+        .outlined-button {
+            display: block;
+            width: fit-content; /* Adjust width to content */
+            margin: 0 auto 1.5rem; /* Center and add spacing */
+            padding: 0.5rem 1rem;
+            border: 2px solid #0d6efd; /* Blue border */
             border-radius: 0.375rem;
+            color: #0d6efd;
+            background-color: transparent;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .outlined-button:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+        body.dark-mode .outlined-button {
+            border-color: #0d6efd;
+            color: #0d6efd;
+        }
+        body.dark-mode .outlined-button:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+        
+        /* New styles for the centered button container */
+        #buttonContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem; /* Space between the buttons */
+            margin-top: 1.5rem;
+        }
+        
+        /* New CSS for the buttons to be the same size */
+        .btn-fixed-size {
             padding: 0.75rem 1.5rem;
             font-size: 1.1rem;
+            border-radius: 0.375rem;
+            border: none;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            transition: background-color 0.3s ease, color 0.3s ease;
             text-align: center;
-            width: fit-content; /* Adjust width to content */
+            /* Using min-width to ensure they have the same size and don't shrink */
+            min-width: 140px; /* Adjust this value as needed to fit the text */
+            white-space: nowrap;
+            text-decoration: none; /* For the anchor tag */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Style for the Explore All button */
+        #exploreAllButton {
+            background-color: #0d6efd; /* Blue background */
+            color: white;
+        }
+        #exploreAllButton:hover {
+            background-color: #0b5ed7; /* Darker blue on hover */
+        }
+        body.dark-mode #exploreAllButton {
+            background-color: #0d6efd;
+        }
+        body.dark-mode #exploreAllButton:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* Modify Install button to use new fixed size styles */
+        #installAppButton {
+            background-color: #28a745; /* Green for install */
+            color: white;
         }
         #installAppButton:hover {
             background-color: #218838;
         }
         body.dark-mode #installAppButton {
-            background-color: #28a745; /* Keep green in dark mode */
+            background-color: #28a745;
         }
         body.dark-mode #installAppButton:hover {
             background-color: #218838;
+        }
+
+        /* New styles for the footer note */
+        .footer-note {
+            text-align: center;
+            font-size: 0.875rem; /* Smaller font size */
+            margin-top: 3rem; /* Space above the note */
+            padding-top: 1rem; /* Padding for separation */
+            border-top: 1px solid #e0e0e0; /* Light border line */
+            color: #6c757d; /* Muted gray for light theme */
+        }
+        
+        body.dark-mode .footer-note {
+            color: #adb5bd; /* Slightly lighter gray for dark theme */
+            border-top: 1px solid #495057; /* Darker border line */
         }
     </style>
     <link
@@ -332,17 +409,24 @@
 <p class="error-text text-center text-red-500 mt-4">{{ error }}</p>
 {% endif %}
 
-<button id="installAppButton" class="flex items-center justify-center btn btn-primary">
-    <i class="bi bi-download mr-2"></i> Install App
-</button>
+<div id="buttonContainer" class="flex justify-center items-center gap-4 mt-6">
+    <a href="/all" id="exploreAllButton" class="btn-fixed-size" style="background-color: #0d6efd; color: white;">Explore All</a>
+    <button id="installAppButton" class="btn-fixed-size" style="display: none;">
+        <i class="bi bi-download mr-2"></i> Install App
+    </button>
+</div>
 
-
+<p class="footer-note">
+    ⓘ Thirai is still in development, so may experience longer loading times and bugs. Media embedded is hosted by 3rd parties.
+</p>
 <script>
     const toggleButton = document.getElementById('toggleDarkMode');
     const body = document.body;
     const modeIcon = document.getElementById('modeIcon');
     const logo = document.getElementById('logo');
     const installAppButton = document.getElementById('installAppButton');
+    const exploreAllButton = document.getElementById('exploreAllButton');
+    const buttonContainer = document.getElementById('buttonContainer');
     let deferredPrompt;
 
     // --- New elements for search validation ---
@@ -459,7 +543,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        installAppButton.style.display = 'block';
+        installAppButton.style.display = 'inline-flex'; // Show the button
         console.log('beforeinstallprompt fired');
     });
 
@@ -472,6 +556,7 @@
                     console.log('User accepted the A2HS prompt');
                 } else {
                     console.log('User dismissed the A2HS prompt');
+                    installAppButton.style.display = 'inline-flex'; // Re-show if dismissed
                 }
                 deferredPrompt = null;
             });
@@ -482,6 +567,7 @@
       installAppButton.style.display = 'none';
       console.log('PWA was installed');
     });
+
 </script>
 </body>
 </html>
